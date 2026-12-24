@@ -3,6 +3,8 @@
 import asyncio
 import logging
 
+from urllib.parse import quote
+
 import aiohttp
 
 from .exceptions import ApiError, PrinterOffline, UnauthorizedException
@@ -42,6 +44,24 @@ class OctoprintApi:
             raise UnauthorizedException
 
         return await response.json()
+
+    async def get_thumbnail(self, path: str) -> tuple[bytes, str] | None:
+        """Return a local file thumbnail and its media type, if available."""
+        if any(part in ("", ".", "..") for part in path.split("/")):
+            return None
+        url = self._base_url + "downloads/thumbs/local/" + quote(path)
+        async with self._session.get(
+            url, headers=self._headers, allow_redirects=False, timeout=10
+        ) as response:
+            if response.status == 404:
+                return None
+            if response.status in (401, 403):
+                raise UnauthorizedException
+            if response.status != 200:
+                raise ApiError(f"Thumbnail request failed: {response.status}")
+            if response.content_type not in ("image/png", "image/jpeg", "image/webp"):
+                return None
+            return await response.read(), response.content_type
 
     async def get_job_info(self):
         return await self._get_request(JOB_ENDPOINT)
