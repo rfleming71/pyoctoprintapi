@@ -53,6 +53,10 @@ class OctoprintClient:
         response = await self._api.get_printer_info()
         return OctoprintPrinterInfo(response)
 
+    async def get_thumbnail(self, path: str) -> tuple[bytes, str] | None:
+        """Get the thumbnail for a local file by its OctoPrint path."""
+        return await self._api.get_thumbnail(path)
+
     async def get_job_info(self) -> OctoprintJobInfo:
         response = await self._api.get_job_info()
         return OctoprintJobInfo(response)

@@ -31,6 +31,14 @@ class OctoprintJobFile:
         return self._raw.get("name")
 
     @property
+    def path(self) -> str | None:
+        return self._raw.get("path")
+
+    @property
+    def date(self) -> int | None:
+        return self._raw.get("date")
+
+    @property
     def origin(self) -> str or None:
         return self._raw.get("origin")
 
