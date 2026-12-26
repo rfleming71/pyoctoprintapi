@@ -2,14 +2,15 @@
 
 import asyncio
 import logging
-from typing import Optional
+from typing import List, Optional
 
 import aiohttp
 
 from .api import OctoprintApi
 from .const import (CONNECTION_COMMAND_CONNECT, CONNECTION_COMMAND_DISCONNECT,
                     JOB_COMMAND_CANCEL, JOB_COMMAND_PAUSE,
-                    JOB_COMMAND_PAUSE_PAUSE, JOB_COMMAND_PAUSE_RESUME)
+                    JOB_COMMAND_PAUSE_PAUSE, JOB_COMMAND_PAUSE_RESUME,
+                    JOB_COMMAND_RESTART, JOB_COMMAND_START)
 from .exceptions import OctoprintException
 from .job import OctoprintJobInfo
 from .printer import OctoprintPrinterInfo
@@ -93,6 +94,22 @@ class OctoprintClient:
     async def restart(self) -> None:
         _LOGGER.debug("Sending restart command")
         await self._api.issue_system_command("core", "restart")
+
+    async def home(self, axes: Optional[List[str]] = None) -> None:
+        """Home the specified axes, defaulting to all three."""
+        if axes is None:
+            axes = ["x", "y", "z"]
+        if not axes or any(axis not in ("x", "y", "z") for axis in axes):
+            raise ValueError("Specify one or more axes from x, y, z")
+        await self._api.home(list(axes))
+
+    async def start_job(self) -> None:
+        """Start printing the currently selected file."""
+        await self._api.issue_job_command(JOB_COMMAND_START)
+
+    async def restart_job(self) -> None:
+        """Restart the paused print from the beginning."""
+        await self._api.issue_job_command(JOB_COMMAND_RESTART)
 
     async def cancel_job(self) -> None:
         _LOGGER.debug("Sending cancel job command")
