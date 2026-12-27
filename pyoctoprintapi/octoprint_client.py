@@ -101,14 +101,17 @@ class OctoprintClient:
             axes = ["x", "y", "z"]
         if not axes or any(axis not in ("x", "y", "z") for axis in axes):
             raise ValueError("Specify one or more axes from x, y, z")
-        await self._api.home(list(axes))
+        _LOGGER.debug("Sending home command for axes %s", axes)
+        await self._api.issue_printhead_command("home", axes=axes)
 
     async def start_job(self) -> None:
         """Start printing the currently selected file."""
+        _LOGGER.debug("Sending start job command")
         await self._api.issue_job_command(JOB_COMMAND_START)
 
     async def restart_job(self) -> None:
         """Restart the paused print from the beginning."""
+        _LOGGER.debug("Sending restart job command")
         await self._api.issue_job_command(JOB_COMMAND_RESTART)
 
     async def cancel_job(self) -> None:

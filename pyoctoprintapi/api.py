@@ -2,7 +2,6 @@
 
 import asyncio
 import logging
-from typing import List
 
 import aiohttp
 
@@ -93,16 +92,16 @@ class OctoprintApi:
         if response.status != 204:
             raise ApiError(f"Failed to issue command {source}.{action} - code {response.status}")
 
-    async def home(self, axes: List[str]) -> None:
-        """Send a home command to the print head."""
+    async def issue_printhead_command(self, command: str, **args) -> None:
+        """Send a command to the print head."""
         _LOGGER.debug("Request Method=POST Endpoint=%s", PRINTHEAD_ENDPOINT)
         async with self._session.post(
             self._base_url + PRINTHEAD_ENDPOINT,
-            json={"command": "home", "axes": axes},
+            json={"command": command, **args},
             headers=self._headers,
         ) as response:
             if response.status != 204:
-                raise ApiError(f"Failed to home print head (HTTP {response.status})")
+                raise ApiError(f"Failed to issue print head command {command} (HTTP {response.status})")
 
     async def issue_job_command(self, command: str, action:str = None) -> None:
         _LOGGER.debug("Request Method=POST Endpoint=%s", JOB_ENDPOINT)
